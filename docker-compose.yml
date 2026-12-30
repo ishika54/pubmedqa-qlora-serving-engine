@@ -1,0 +1,66 @@
+services:
+  phoenix:
+    image: arizephoenix/phoenix:latest
+    container_name: phoenix
+    restart: unless-stopped
+    ports:
+      - "6006:6006"
+
+  vllm:
+    image: vllm/vllm-openai:latest
+    container_name: vllm
+    restart: unless-stopped
+    ipc: host
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      - HF_TOKEN=${HF_TOKEN:-}
+    volumes:
+      - hf_cache:/root/.cache/huggingface
+    command:
+      - --model
+      - Qwen/Qwen2.5-1.5B-Instruct
+      - --dtype
+      - half
+      - --max-model-len
+      - "2048"
+      - --gpu-memory-utilization
+      - "0.85"
+      - --enable-lora
+      - --max-lora-rank
+      - "16"
+      - --lora-modules
+      - pubmedqa=Ishika5406/qwen2.5-1.5b-instruct-pubmedqa-qlora
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8000/health || exit 1"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 60s
+
+  api:
+    build: .
+    container_name: pubmedqa-api
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    environment:
+      - VLLM_BASE_URL=http://vllm:8000/v1
+      - MODEL_NAME=pubmedqa
+      - PHOENIX_COLLECTOR_ENDPOINT=http://phoenix:6006/v1/traces
+      - PHOENIX_PROJECT_NAME=pubmedqa-qlora-serving
+    depends_on:
+      phoenix:
+        condition: service_started
+      vllm:
+        condition: service_healthy
+
+volumes:
+  hf_cache:

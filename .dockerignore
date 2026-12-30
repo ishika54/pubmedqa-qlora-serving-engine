@@ -1,0 +1,9 @@
+.git
+.env
+notebooks/
+eval/
+__pycache__/
+*.pyc
+*.safetensors
+*.bin
+*.zip
