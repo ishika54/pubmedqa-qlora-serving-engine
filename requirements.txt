@@ -1,6 +1,7 @@
-fastapi>=0.115.0
-uvicorn[standard]>=0.32.0
-pydantic>=2.9.0
-openai>=2.8.0
-arize-phoenix-otel>=0.17.0
-openinference-instrumentation-openai>=0.1.80
+fastapi==0.170.8
+uvicorn==0.58.0
+pydantic==2.14.4
+httpx==0.29.0
+requests==2.33.1
+arize-phoenix-otel==0.17.5
+arize-phoenix==23.5.0
