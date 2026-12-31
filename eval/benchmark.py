@@ -137,17 +137,16 @@ def main():
     out_path.parent.mkdir(parents=True, exist_ok=True)
     out_path.write_text(json.dumps(summary, indent=2), encoding="utf-8")
 
-    print(f"OK / Failed        : {len(results)} / {errors} (concurrency={args.concurrency})")
-    print(f"Avg tokens / call  : {avg_in:.1f} prompt + {avg_out:.1f} completion")
-    print(f"Self-host (sat.)   : ${self_host_cost_per_1k_sat:.4f} / 1,000 calls (24x7 fixed = ${monthly_gpu_fixed_usd:.2f}/mo)")
-    print(f"vs {name:<14} : ${c['cost_per_1k_calls_usd']:.4f} / 1,000 calls | crossover: ~{c['monthly_crossover_calls_vs_24x7_gpu']:,} calls/mo")
+    print("\n=== Benchmark Summary ===")
+    print(f"OK / Failed       : {len(results)} / {errors} (concurrency={args.concurrency})")
+    print(f"Throughput        : {req_per_sec:.2f} req/s | {out_tok_per_sec:.1f} output tok/s")
+    print(f"P50 / P95 / P99 ms: {summary['latency_ms']['p50']} / {summary['latency_ms']['p95']} / {summary['latency_ms']['p99']}")
+    print(f"Avg tokens / call : {avg_in:.1f} prompt + {avg_out:.1f} completion")
+    print(f"Self-host (sat.)  : ${self_host_cost_per_1k_sat:.4f} / 1,000 calls (24x7 fixed = ${monthly_gpu_fixed_usd:.2f}/mo)")
+    for name, c in api_comparisons.items():
+        print(f"vs {name:<14} : ${c['cost_per_1k_calls_usd']:.4f} / 1,000 calls | crossover: ~{c['monthly_crossover_calls_vs_24x7_gpu']:,} calls/mo")
+    print(f"\nSaved results to {out_path}")
 
 
 if __name__ == "__main__":
-    main()    
-    print(f"\nSaved results to {out_path}")
-    for name, c in api_comparisons.items():
-        print(f"Throughput         : {req_per_sec:.2f} req/s | {out_tok_per_sec:.1f} output tok/s")
-        print(f"P50 / P95 / P99 ms : {summary['latency_ms']['p50']} / {summary['latency_ms']['p95']} / {summary['latency_ms']['p99']}")
-    print("\n=== Benchmark Summary ===")
-
+    main()
